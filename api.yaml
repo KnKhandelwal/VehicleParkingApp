@@ -1,0 +1,91 @@
+openapi: 3.0.0
+info:
+  title: Vehicle Parking App API
+  version: 1.0.0
+  description: API for managing parking lots, spots, and reservations.
+
+paths:
+  /api/auth/register:
+    post:
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                email:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '201':
+          description: User registered successfully
+        '409':
+          description: Username or email already exists
+
+  /api/auth/login:
+    post:
+      summary: Log in a user or admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Login successful, returns JWT token
+        '401':
+          description: Bad username or password
+
+  /api/admin/lots:
+    get:
+      summary: Get all parking lots (Admin only)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: A list of parking lots
+    post:
+      summary: Create a new parking lot (Admin only)
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Lot created successfully
+
+  /api/user/lots:
+    get:
+      summary: Get available parking lots (User only)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: A list of available parking lots
+
+  /api/user/book:
+    post:
+      summary: Book a parking spot (User only)
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Spot booked successfully
+        '409':
+          description: User already has an active reservation
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
